@@ -1,0 +1,72 @@
+<section class="inventory-panel">
+  <!-- Section Header -->
+  <div class="panel-header">
+    <div class="header-icon">🎮</div>
+    <div>
+      <h2>Game Inventory</h2>
+      <p class="subtitle">Manage your digital storefront catalog</p>
+    </div>
+  </div>
+
+  <!-- Add Game Input Form Section -->
+  <div class="form-card">
+    <div class="form-row">
+      <div class="input-group">
+        <label for="gameTitle">Title</label>
+        <input id="gameTitle" type="text" [(ngModel)]="newGameTitle" placeholder="e.g. Elden Ring" class="input-field" />
+      </div>
+      <div class="input-group input-group--small">
+        <label for="gamePrice">Price ($)</label>
+        <input id="gamePrice" type="number" [(ngModel)]="newGamePrice" placeholder="0.00" class="input-field" />
+      </div>
+      <!-- (click) event binding calls the addGame() component class method -->
+      <button (click)="addGame()" class="btn-add" [disabled]="newGameTitle.trim() === ''">
+        <span class="btn-icon">+</span>
+        Add Game
+      </button>
+    </div>
+  </div>
+
+  <!-- Game Count Badge -->
+  <div class="list-header">
+    <span class="badge">{{ games.length }} titles in stock</span>
+  </div>
+
+  <!-- Conditional rendering with @if. If games list is empty, show alert -->
+  @if (games.length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">📦</div>
+      <p class="empty-title">No games in inventory</p>
+      <p class="empty-subtitle">Add your first game above to get started.</p>
+    </div>
+  } @else {
+    <ul class="game-grid">
+      <!-- Looping with @for. track determines the identifier to optimize DOM updates -->
+      @for (game of games; track game.id) {
+        <li class="game-card" [class.unavailable]="!game.available">
+          <div class="card-top">
+            <!-- Interpolation displays values inside the template -->
+            <h3 class="game-title">{{ game.title }}</h3>
+            <!-- Conditional styling and labels using @if -->
+            @if (game.available) {
+              <span class="status-pill available">In Stock</span>
+            } @else {
+              <span class="status-pill out-of-stock">Sold Out</span>
+            }
+          </div>
+          <div class="card-bottom">
+            <span class="game-price">${{ game.price | number:'1.2-2' }}</span>
+            <!-- Event binding triggers state changes -->
+            <button (click)="toggleAvailability(game)" class="btn-toggle">
+              @if (game.available) {
+                Mark Sold Out
+              } @else {
+                Restock
+              }
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
